@@ -1,0 +1,40 @@
+<p align="center">
+  <a href="docs/hero.gif">
+    <picture>
+      <source media="(prefers-reduced-motion: no-preference)" srcset="docs/hero.gif">
+      <img src="docs/hero.png" width="100%" alt="Rotary, Latte, Ripcord and Fleet side by side with Settings open. The pointer demonstrates the microphone, brightness, drive selection and opening a URL on two devices.">
+    </picture>
+  </a>
+</p>
+
+# BarKit
+
+BarKit is a SwiftUI toolkit for building macOS menu bar apps. The previews show simulated interactions in Rotary, Latte, Ripcord and Fleet.
+
+## Features
+
+- Build a menu from a header, controls, expandable settings and a footer.
+- Show progress and keep the menu bar icon in sync with the latest action.
+- Add global shortcuts, render previews and test with simulated devices.
+
+## Run it yourself
+
+Run the example app on macOS 26 or later with Xcode 26 or later. To use the library in your own app, add this folder as a local Swift package in Xcode and select `BarKit`.
+
+```sh
+sh scripts/build-local.sh
+open build/BarKitExample.app
+```
+
+Global shortcuts are optional. Add `BarKitHotkeys` and grant Accessibility access only if your app uses them.
+
+## Local development
+
+Open `Package.swift` in Xcode or use Swift 6.2 or later. The example and component gallery live in `Examples`.
+
+```sh
+swift build
+swift test --filter 'MenuBarStatusControllerTests|BrightnessPresetTests|GalleryCatalogueTests'
+```
+
+[MIT licence](LICENSE)
