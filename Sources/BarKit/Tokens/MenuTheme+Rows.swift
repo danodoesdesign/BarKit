@@ -19,6 +19,11 @@ extension MenuTheme.Metrics {
     /// Breathing room above and below an accordion's revealed content.
     public static let accordionTopPadding: CGFloat = 2
     public static let accordionBottomPadding: CGFloat = 6
+    /// Fixed height of the scrolling text in `MenuErrorDetails`, so a long
+    /// error never makes the menu taller than the screen.
+    public static let errorDetailsHeight: CGFloat = 96
+    /// The edge of a card drawn over the menu, such as `MenuErrorCard`.
+    public static let cardBorderWidth: CGFloat = 1
 }
 
 extension MenuTheme.Motion {

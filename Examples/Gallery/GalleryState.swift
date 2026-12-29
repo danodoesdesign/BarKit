@@ -39,6 +39,12 @@ public enum GalleryState: String, CaseIterable, Sendable {
     case flowDone
     /// A single-step flow: no step label and no Cancel.
     case singleStepFlow
+    /// An error lying over the menu, waiting for someone to close it.
+    case errorCard
+    /// The same error with its original words open.
+    case errorCardDetails
+    /// A checklist in the takeover slot: one step done, one next, one later.
+    case checklist
 
     /// Whether the Settings accordion starts expanded in this state.
     public var settingsExpanded: Bool {

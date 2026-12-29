@@ -62,6 +62,13 @@ public enum GalleryFlowStep: Hashable, Sendable {
     case done
 }
 
+/// An error for the card that lies over the menu.
+public struct GalleryProblem: Hashable, Sendable {
+    public var title: String
+    public var message: String
+    public var details: String?
+}
+
 /// The example app's root model: a fake device with a name, a brightness, a
 /// level that oscillates while the meter is on, two module trays, a handful
 /// of settings, and a two step calibration flow. Nothing behind it touches
@@ -131,6 +138,10 @@ public final class GalleryModel: MenuBarAppModel {
     /// The slider inside the flow.
     public var flowLevel: Double = 50
     private var flowMaximum: Double?
+    /// Whether the set-up checklist has the takeover slot.
+    public var showsChecklist = false
+    /// The error lying over the menu, until someone closes it.
+    public var problem: GalleryProblem?
 
     private let clock: any Clock<Duration>
     @ObservationIgnored private var levelTask: Task<Void, Never>?
@@ -385,6 +396,13 @@ public final class GalleryModel: MenuBarAppModel {
         case .singleStepFlow:
             model.flowIsSingleStep = true
             model.flowStep = .first
+        case .errorCard, .errorCardDetails:
+            model.problem = GalleryProblem(
+                title: "Couldn’t save the level",
+                message: "The device didn’t answer. Check its cable and try again.",
+                details: "Request failed with HTTP 500:\n{\"error\":\"no answer\",\"attempts\":3}")
+        case .checklist:
+            model.showsChecklist = true
         }
         return model
     }

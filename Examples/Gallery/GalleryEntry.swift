@@ -81,5 +81,12 @@ public enum GalleryCatalogue {
         GalleryEntry(id: "menu-flow-single-step", component: "MenuFlowView", state: .singleStepFlow),
         GalleryEntry(id: "menu-flow-done", component: "MenuFlowDone", state: .flowDone),
         GalleryEntry(id: "track-icon", component: "TrackIcon", state: .flowStepOne),
+        GalleryEntry(id: "menu-step-row", component: "MenuStepRow", state: .checklist),
+
+        // Errors
+        GalleryEntry(id: "menu-error-card", component: "MenuErrorCard", state: .errorCard),
+        GalleryEntry(id: "menu-error-card-details", component: "MenuErrorCard", state: .errorCardDetails),
+        GalleryEntry(id: "menu-error-details", component: "MenuErrorDetails", state: .errorCardDetails),
+        GalleryEntry(id: "menu-copy-button", component: "MenuCopyButton", state: .errorCardDetails),
     ]
 }

@@ -12,14 +12,17 @@ import SwiftUI
 public struct GalleryMenu: View {
     @Bindable private var model: GalleryModel
     private let state: GalleryState?
+    /// Kept here, so Settings is still open when a flow gives the menu back.
+    @State private var isSettingsExpanded: Bool
 
     public init(model: GalleryModel, state: GalleryState? = nil) {
         self.model = model
         self.state = state
+        _isSettingsExpanded = State(initialValue: state?.settingsExpanded ?? false)
     }
 
     public var body: some View {
-        MenuPanel {
+        MenuPanel(keepsHeightDuringTakeover: true) {
             header
         } hero: {
             if model.showMeter {
@@ -57,7 +60,52 @@ public struct GalleryMenu: View {
         } takeover: {
             if model.flowStep != nil {
                 GalleryFlow(model: model)
+            } else if model.showsChecklist {
+                checklist
             }
+        }
+        .overlay(alignment: .bottom) {
+            if let problem = model.problem {
+                MenuErrorCard(
+                    title: problem.title,
+                    message: problem.message,
+                    details: problem.details,
+                    initiallyShowsDetails: state == .errorCardDetails
+                ) {
+                    model.problem = nil
+                }
+                .id(problem)
+                .padding(MenuTheme.Metrics.verticalInset)
+                .transition(.opacity)
+            }
+        }
+        .animation(MenuTheme.Motion.quick, value: model.problem)
+    }
+
+    // MARK: Checklist
+
+    private var checklist: some View {
+        GlassPanel {
+            VStack(alignment: .leading, spacing: MenuTheme.Metrics.flowSpacing) {
+                Text(verbatim: "Set up the display")
+                    .font(MenuTheme.Typography.title)
+                    .foregroundStyle(Color(nsColor: .labelColor))
+                VStack(alignment: .leading, spacing: MenuTheme.Metrics.sectionSpacing) {
+                    MenuStepRow("Plugged in", progress: .done)
+                    MenuStepRow(
+                        "Switched on", progress: .current, accessibilityDetail: "Press the button on the back")
+                    MenuStepRow("Calibrated", progress: .later)
+                }
+                Text(verbatim: "Press the button on the back until the light turns white.")
+                    .foregroundStyle(Color(nsColor: .labelColor))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Spacer()
+                    Button("Not now") { model.showsChecklist = false }
+                        .controlSize(.small)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -186,7 +234,7 @@ public struct GalleryMenu: View {
     // MARK: Settings
 
     private var settings: some View {
-        MenuAccordion(initiallyExpanded: state?.settingsExpanded ?? false) {
+        MenuAccordion(isExpanded: $isSettingsExpanded) {
             SettingsStack {
                 VStack(spacing: 0) {
                     MenuActionRow("Calibrate…") { model.beginFlow() }
@@ -241,5 +289,15 @@ public struct GalleryMenu: View {
 
 #Preview("Flow step two") {
     GalleryMenu(model: .preview(.flowStepTwo), state: .flowStepTwo)
+        .padding()
+}
+
+#Preview("Error card") {
+    GalleryMenu(model: .preview(.errorCard), state: .errorCard)
+        .padding()
+}
+
+#Preview("Checklist") {
+    GalleryMenu(model: .preview(.checklist), state: .checklist)
         .padding()
 }
