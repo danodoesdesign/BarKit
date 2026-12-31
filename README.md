@@ -2,7 +2,7 @@
   <a href="docs/hero.gif">
     <picture>
       <source media="(prefers-reduced-motion: no-preference)" srcset="docs/hero.gif">
-      <img src="docs/hero.png" width="100%" alt="Rotary, Latte, Ripcord and Fleet side by side with Settings open. The pointer demonstrates the microphone, brightness, drive selection and opening a URL on two devices.">
+      <img src="docs/hero.png" width="100%" alt="Rotary Preview, Latte, Ripcord and Fleet side by side. A simulated Siri Remote joins a POP Phone. The pointer adjusts brightness, ejects two simulated drives and sends a URL to two demo devices.">
     </picture>
   </a>
 </p>
