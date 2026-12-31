@@ -2,14 +2,14 @@
   <a href="docs/hero.gif">
     <picture>
       <source media="(prefers-reduced-motion: no-preference)" srcset="docs/hero.gif">
-      <img src="docs/hero.png" width="100%" alt="Rotary Preview, Latte, Ripcord and Fleet side by side. A simulated Siri Remote joins a POP Phone. The pointer adjusts brightness, ejects two simulated drives and sends a URL to two demo devices.">
+      <img src="docs/hero.png" width="100%" alt="Rotary Preview detects a remote and two Sinden light guns respond to simulated button presses in Lightgun. Latte adjusts brightness, Ripcord ejects two drives and Fleet sends a URL to two devices.">
     </picture>
   </a>
 </p>
 
 # BarKit
 
-BarKit is a SwiftUI toolkit for building macOS menu bar apps. The previews show simulated interactions in Rotary, Latte, Ripcord and Fleet.
+BarKit is a SwiftUI toolkit for building macOS menu bar apps. The previews show simulated interactions in [Rotary](https://github.com/danodoesdesign/Rotary), [Lightgun](https://github.com/danodoesdesign/Lightgun), [Latte](https://github.com/danodoesdesign/Latte), [Ripcord](https://github.com/danodoesdesign/Ripcord) and [Fleet](https://github.com/danodoesdesign/Fleet).
 
 ## Features
 
