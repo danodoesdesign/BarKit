@@ -34,11 +34,25 @@ public enum GalleryCatalogue {
         GalleryEntry(id: "help-button", component: "HelpButton", state: .connected),
 
         // Hero controls
+        GalleryEntry(id: "menu-viewport", component: "MenuViewport", state: .deviceShelf),
+        GalleryEntry(id: "sound-choice-row", component: "SoundChoiceRow", state: .deviceShelf),
+        GalleryEntry(id: "shortcut-trigger-picker", component: "ShortcutTriggerPicker", state: .shelfTriggers),
+        GalleryEntry(id: "device-shelf", component: "DeviceShelf", state: .deviceShelf),
+        GalleryEntry(id: "device-heading", component: "DeviceHeading", state: .deviceShelf),
+        GalleryEntry(id: "device-press-badge", component: "DevicePressBadge", state: .deviceShelf),
+        GalleryEntry(id: "bluetooth-button", component: "BluetoothButton", state: .deviceShelf),
+        GalleryEntry(id: "shortcut-assignment-row", component: "ShortcutAssignmentRow", state: .deviceShelf),
+        GalleryEntry(id: "device-shortcut-picker", component: "DeviceShortcutPicker", state: .deviceShelf),
         GalleryEntry(id: "brightness-slider", component: "BrightnessSlider", state: .connected),
         GalleryEntry(id: "brightness-slider-receded", component: "BrightnessSlider", state: .disconnected),
         GalleryEntry(id: "track-icon-button", component: "TrackIconButton", state: .connected),
         GalleryEntry(id: "level-meter-row", component: "LevelMeterRow", state: .meterLive),
         GalleryEntry(id: "level-history-bars", component: "LevelHistoryBars", state: .meterLive),
+
+        GalleryEntry(id: "grid-section", component: "GridSection", state: .stageConnected),
+        GalleryEntry(id: "dot-grid", component: "DotGrid", state: .stageConnected),
+        GalleryEntry(id: "device-stage", component: "DeviceStage", state: .stageConnected),
+        GalleryEntry(id: "device-stage-ghost", component: "DeviceStage", state: .stageGhost),
 
         // Sections
         GalleryEntry(id: "control-modules", component: "ControlModulesView", state: .connected),

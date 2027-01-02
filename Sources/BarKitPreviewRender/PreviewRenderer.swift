@@ -53,7 +53,9 @@ public enum PreviewRenderer {
         // renders in its inactive grey: macOS declines cooperative activation
         // for a process that no one interacted with, and forcing it would take
         // deprecated API and steal the user's focus.
-        let host = NSHostingView(rootView: view.environment(\.appearsActive, true))
+        // Nor can the capture see Metal, so views that draw with it are asked
+        // for a still instead.
+        let host = NSHostingView(rootView: view.environment(\.appearsActive, true).environment(\.stillTime, 0))
         let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         host.appearance = appearance
         var size = host.fittingSize

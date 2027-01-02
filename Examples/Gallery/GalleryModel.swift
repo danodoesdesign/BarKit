@@ -122,6 +122,8 @@ public final class GalleryModel: MenuBarAppModel {
     // MARK: Settings
 
     public var showMeter = false
+    /// Shows the device in 3D above the brightness or the level.
+    public var showStage = false
     public var keepArrangement = false
     public var followsLevel = true
     public var shortcut = KeyboardShortcutSpec(keyCode: 35, modifiers: [.command, .option])
@@ -352,7 +354,7 @@ public final class GalleryModel: MenuBarAppModel {
         }
 
         switch state {
-        case .connected, .settingsExpanded, .settingsWithHelpTray:
+        case .connected, .settingsExpanded, .settingsWithHelpTray, .deviceShelf, .shelfTriggers:
             break
         case .disconnected:
             model.isConnected = false
@@ -365,6 +367,11 @@ public final class GalleryModel: MenuBarAppModel {
         case .meterLive:
             model.showMeter = true
             model.isMetering = true
+        case .stageConnected:
+            model.showStage = true
+        case .stageGhost:
+            model.showStage = true
+            model.isConnected = false
         case .moduleTrayOpen:
             model.expandedModule = state.expandedModule
         case .iconPickerCustom:

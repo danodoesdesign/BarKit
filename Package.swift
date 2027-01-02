@@ -14,6 +14,9 @@ let package = Package(
         // Global hotkeys through a CGEvent tap. Needs the Accessibility grant, so
         // it is a separate product that apps opt into.
         .library(name: "BarKitHotkeys", targets: ["BarKitHotkeys"]),
+        // Devices in 3D on the grid section, drawn with Metal: a ghost until they
+        // are connected. A separate product because most menus have no use for it.
+        .library(name: "BarKitDevices", targets: ["BarKitDevices"]),
         // Renders a menu offscreen to PNG with the popover chrome, for screenshots.
         .library(name: "BarKitPreviewRender", targets: ["BarKitPreviewRender"]),
         // Fakes and helpers for consumers' tests and previews.
@@ -38,6 +41,17 @@ let package = Package(
             ]
         ),
         .target(
+            name: "BarKitDevices",
+            dependencies: ["BarKit"],
+            linkerSettings: [
+                .linkedFramework("CoreText"),
+                .linkedFramework("Metal"),
+                .linkedFramework("MetalKit"),
+                .linkedFramework("QuartzCore"),
+                .linkedFramework("SwiftUI"),
+            ]
+        ),
+        .target(
             name: "BarKitPreviewRender",
             dependencies: ["BarKit"],
             linkerSettings: [
@@ -53,7 +67,7 @@ let package = Package(
         // the gallery renderer, and the completeness test. Not a product.
         .target(
             name: "BarKitGallery",
-            dependencies: ["BarKit", "BarKitHotkeys", "BarKitTestSupport"],
+            dependencies: ["BarKit", "BarKitDevices", "BarKitHotkeys", "BarKitTestSupport"],
             path: "Examples/Gallery"
         ),
         // The reference app: the template layout with every component live.
@@ -70,6 +84,7 @@ let package = Package(
             path: "Tools/RenderGallery"
         ),
         .testTarget(name: "BarKitTests", dependencies: ["BarKit", "BarKitTestSupport"]),
+        .testTarget(name: "BarKitDevicesTests", dependencies: ["BarKitDevices"]),
         .testTarget(name: "BarKitHotkeysTests", dependencies: ["BarKitHotkeys", "BarKitTestSupport"]),
         .testTarget(name: "BarKitGalleryTests", dependencies: ["BarKitGallery"]),
     ],

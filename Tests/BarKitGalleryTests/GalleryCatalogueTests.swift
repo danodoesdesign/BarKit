@@ -7,7 +7,7 @@ import Testing
 struct GalleryCatalogueTests {
     /// Public views that live outside `Sources/BarKit`, so the scan below
     /// cannot find them. Add a name here when another module gains a view.
-    static let viewsInOtherModules = ["HotkeySettingsSection"]
+    static let viewsInOtherModules = ["DeviceStage", "HotkeySettingsSection"]
 
     /// The repository root, found from this file's path.
     static let repositoryRoot = URL(fileURLWithPath: #filePath)
@@ -107,6 +107,9 @@ struct GalleryModelPreviewTests {
         #expect(error.statusText == error.errorMessage)
 
         #expect(GalleryModel.preview(.meterLive).showMeter)
+        #expect(GalleryModel.preview(.stageConnected).showStage)
+        #expect(GalleryModel.preview(.stageConnected).isConnected)
+        #expect(!GalleryModel.preview(.stageGhost).isConnected)
         #expect(GalleryModel.preview(.moduleTrayOpen).expandedModule == .arrangement)
         #expect(GalleryModel.preview(.iconPickerCustom).menuBarSymbol == .name("sparkles"))
     }

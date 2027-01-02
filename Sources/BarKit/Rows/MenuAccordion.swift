@@ -6,26 +6,28 @@ import SwiftUI
 /// The header, a `.menuRow` button with a chevron that rotates as it opens,
 /// and the animated reveal are the reusable shell; the host supplies the body
 /// through `content`, so this stays free of any one app's settings.
-///
-/// The accordion remembers for itself whether it is open, until it leaves the
-/// menu. Pass `isExpanded` to keep that in the host instead, so the section is
-/// still open after a `MenuPanel` takeover has replaced it for a while.
 public struct MenuAccordion<Content: View>: View {
     private let title: String
     @ViewBuilder private let content: Content
 
-    @State private var ownExpansion: Bool
-    private let hostExpansion: Binding<Bool>?
+    private let detail: String?
+    private let expansion: Binding<Bool>?
+    @State private var locallyExpanded: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var isExpanded: Bool { expansion?.wrappedValue ?? locallyExpanded }
 
     public init(
         title: String = "Settings",
+        detail: String? = nil,
         initiallyExpanded: Bool = false,
+        expansion: Binding<Bool>? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.content = content()
-        _ownExpansion = State(initialValue: initiallyExpanded)
-        hostExpansion = nil
+        self.detail = detail
+        self.expansion = expansion
+        _locallyExpanded = State(initialValue: initiallyExpanded)
     }
 
     /// An accordion whose open state the host owns.
@@ -34,13 +36,8 @@ public struct MenuAccordion<Content: View>: View {
         isExpanded: Binding<Bool>,
         @ViewBuilder content: () -> Content
     ) {
-        self.title = title
-        self.content = content()
-        _ownExpansion = State(initialValue: isExpanded.wrappedValue)
-        hostExpansion = isExpanded
+        self.init(title: title, expansion: isExpanded, content: content)
     }
-
-    private var isExpanded: Bool { hostExpansion?.wrappedValue ?? ownExpansion }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: MenuTheme.Metrics.sectionSpacing) {
@@ -48,6 +45,9 @@ public struct MenuAccordion<Content: View>: View {
                 HStack {
                     Text(title)
                     Spacer()
+                    if let detail, !isExpanded {
+                        Text(verbatim: detail).foregroundStyle(.secondary)
+                    }
                     Image(systemName: "chevron.right")
                         .font(MenuTheme.Typography.chevron)
                         .foregroundStyle(.secondary)
@@ -71,12 +71,8 @@ public struct MenuAccordion<Content: View>: View {
     }
 
     private func toggleExpanded() {
-        withAnimation(MenuTheme.Motion.quick) {
-            if let hostExpansion {
-                hostExpansion.wrappedValue.toggle()
-            } else {
-                ownExpansion.toggle()
-            }
+        withAnimation(reduceMotion ? nil : MenuTheme.Motion.quick) {
+            if let expansion { expansion.wrappedValue.toggle() } else { locallyExpanded.toggle() }
         }
     }
 }
@@ -87,18 +83,6 @@ public struct MenuAccordion<Content: View>: View {
         SettingRow(title: "Launch at login", isOn: $isOn)
             .padding(.horizontal, MenuTheme.Metrics.rowHorizontalPadding)
         MenuActionRow("Calibrate…", shortcutHint: "⌘K") {}
-    }
-    .frame(width: MenuTheme.Metrics.width)
-    .padding()
-}
-
-#Preview("Open state kept by the host") {
-    @Previewable @State var isExpanded = true
-    VStack(alignment: .leading) {
-        Text(verbatim: isExpanded ? "Open" : "Closed")
-        MenuAccordion(title: "Connections", isExpanded: $isExpanded) {
-            MenuActionRow("Calibrate…") {}
-        }
     }
     .frame(width: MenuTheme.Metrics.width)
     .padding()
