@@ -15,6 +15,12 @@ public enum GalleryState: String, CaseIterable, Sendable {
     case error
     /// The level meter as the hero, mid-sentence.
     case meterLive
+    /// The device in 3D on the grid, connected and turning.
+    case stageConnected
+    /// A wired device and a Bluetooth remote sharing the full width.
+    case deviceShelf, shelfTriggers
+    /// Nothing attached: the device is a ghost on the grid.
+    case stageGhost
     /// The arrangement tray open under its module.
     case moduleTrayOpen
     /// The Settings accordion open with every row.

@@ -1,4 +1,5 @@
 import BarKit
+import BarKitDevices
 import BarKitHotkeys
 import SwiftUI
 
@@ -14,17 +15,59 @@ public struct GalleryMenu: View {
     private let state: GalleryState?
     /// Kept here, so Settings is still open when a flow gives the menu back.
     @State private var isSettingsExpanded: Bool
+    @State private var secondary = true
+    @State private var trigger = "While held"
+    @State private var recording = false
+    @State private var shortcutsOpen = true
+    @State private var binding: String? = "Space"
+    @State private var wired = true
+    @State private var sound = "Click"
+    @State private var cue: String?
 
     public init(model: GalleryModel, state: GalleryState? = nil) {
         self.model = model
         self.state = state
         _isSettingsExpanded = State(initialValue: state?.settingsExpanded ?? false)
+        _secondary = State(initialValue: state != .shelfTriggers)
     }
 
+    private var showsShelf: Bool { state == .deviceShelf || state == .shelfTriggers }
+
     public var body: some View {
+        if showsShelf {
+            MenuViewport(maxHeight: 720) { panel }
+        } else {
+            panel
+        }
+    }
+
+    private var panel: some View {
         MenuPanel(keepsHeightDuringTakeover: true) {
-            header
+            if showsShelf {
+                DeviceShelf(wired ? .both : .secondary) {
+                    DeviceHeading("Desk dial", fullName: "USB Desk Dial", status: "Connected") {}
+                    GridSection { DeviceStage(.deskDial, isConnected: true) }
+                } secondary: {
+                    DeviceHeading("Siri Remote", fullName: "Apple A1513", status: "Connected") {
+                        BluetoothButton("Show remote shortcuts") {
+                            secondary = true
+                            shortcutsOpen = true
+                        }
+                    }
+                    GridSection { DeviceStage(.siriRemote, isConnected: true) }
+                        .overlay(alignment: .topTrailing) { DevicePressBadge("Menu") }
+                }
+            } else {
+                header
+            }
         } hero: {
+            if showsShelf {
+                EmptyView()
+            } else if model.showStage {
+                GridSection {
+                    DeviceStage(.deskDial, isConnected: model.isConnected)
+                }
+            }
             if model.showMeter {
                 LevelMeterRow(
                     level: { model.level },
@@ -36,7 +79,7 @@ public struct GalleryMenu: View {
                     onAppear: { model.startMetering() },
                     onDisappear: { model.stopMetering() }
                 )
-            } else {
+            } else if !showsShelf {
                 BrightnessSlider(
                     value: $model.brightness,
                     in: 0...100,
@@ -48,9 +91,50 @@ public struct GalleryMenu: View {
                 )
             }
         } sections: {
-            modules
-            connections
-            settings
+            if showsShelf {
+                MenuAccordion(title: "Shortcuts", detail: binding, expansion: $shortcutsOpen) {
+                    if wired {
+                        DeviceShortcutPicker(primary: "Desk dial", secondary: "Siri Remote", editingSecondary: $secondary)
+                            .padding(.horizontal, MenuTheme.Metrics.rowHorizontalPadding)
+                    }
+                    if wired && !secondary {
+                        ShortcutTriggerPicker(hasDevicePicker: true) {
+                            Picker("Trigger", selection: $trigger) {
+                                Text("While held").tag("While held")
+                                Text("On release").tag("On release")
+                            }
+                        }
+                        .padding(.horizontal, MenuTheme.Metrics.rowHorizontalPadding)
+                    }
+                    ShortcutAssignmentRow(
+                        secondary || !wired ? "Menu" : "Press", value: binding, isRecording: $recording,
+                        clear: { binding = nil }
+                    ) {
+                        Button("Space") { binding = "Space" }
+                        Button("Return") { binding = "Return" }
+                    }
+                    .padding(.horizontal, MenuTheme.Metrics.rowHorizontalPadding)
+                }
+                MenuAccordion(initiallyExpanded: true) {
+                    SettingsStack {
+                        SettingRow(title: "Wired hardware", isOn: $wired)
+                        if wired {
+                            VStack(alignment: .leading) {
+                                SoundChoiceRow(
+                                    ["Click", "Chime"], selection: $sound, title: { $0 },
+                                    start: "Press", end: "Release",
+                                    previewStart: { cue = "\(sound) on press" },
+                                    previewEnd: { cue = "\(sound) on release" })
+                                if let cue { MenuNote(cue) }
+                            }
+                        }
+                    }
+                }
+            } else {
+                modules
+                connections
+                settings
+            }
         } footer: {
             MenuFooterView(
                 appName: model.identity.name,
@@ -261,6 +345,12 @@ public struct GalleryMenu: View {
                         description: "Listens while this menu is open.",
                         isOn: $model.showMeter
                     )
+                    SettingRow(title: "Show the device in 3D", isOn: $model.showStage)
+                    SettingRow(
+                        title: "Device plugged in",
+                        description: "Stands in for a real one arriving and leaving.",
+                        isOn: $model.isConnected
+                    )
                 }
             }
         }
@@ -274,6 +364,16 @@ public struct GalleryMenu: View {
 
 #Preview("Disconnected") {
     GalleryMenu(model: .preview(.disconnected), state: .disconnected)
+        .padding()
+}
+
+#Preview("Device in 3D") {
+    GalleryMenu(model: .preview(.stageConnected), state: .stageConnected)
+        .padding()
+}
+
+#Preview("Device in 3D, not connected") {
+    GalleryMenu(model: .preview(.stageGhost), state: .stageGhost)
         .padding()
 }
 
@@ -300,4 +400,10 @@ public struct GalleryMenu: View {
 #Preview("Checklist") {
     GalleryMenu(model: .preview(.checklist), state: .checklist)
         .padding()
+}
+
+#Preview("Embedded device menu") {
+    GalleryMenu(model: .preview(.deviceShelf), state: .deviceShelf)
+        .menuPreviewCard()
+        .padding(28)
 }

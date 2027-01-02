@@ -24,15 +24,25 @@ public struct LevelHistoryBars: View {
         max(Int((width + MenuTheme.Meter.barGap) / (MenuTheme.Meter.barWidth + MenuTheme.Meter.barGap)), 1)
     }
 
+    /// The same geometry for a native live meter and the SwiftUI canvas.
+    nonisolated public static func bars(for samples: [Float], in size: CGSize) -> [(rect: CGRect, isSilent: Bool)] {
+        let width = MenuTheme.Meter.barWidth
+        let pitch = width + MenuTheme.Meter.barGap
+        let count = barCount(for: size.width)
+        let visible = samples.suffix(count)
+        let leading = count - visible.count
+        let low = MenuTheme.Meter.minHeight
+        let high = min(MenuTheme.Meter.maxHeight, size.height)
+        return (0..<count).map { index in
+            let sample = index < leading ? 0 : visible[visible.startIndex + index - leading]
+            let height = low + CGFloat(min(max(sample, 0), 1)) * (high - low)
+            let rect = CGRect(x: CGFloat(index) * pitch, y: (size.height - height) / 2, width: width, height: height)
+            return (rect, sample <= 0)
+        }
+    }
+
     public var body: some View {
         Canvas(rendersAsynchronously: false) { context, size in
-            let width = MenuTheme.Meter.barWidth
-            let pitch = width + MenuTheme.Meter.barGap
-            let count = Self.barCount(for: size.width)
-            let visible = samples.suffix(count)
-            let leading = count - visible.count
-            let minHeight = MenuTheme.Meter.minHeight
-            let maxHeight = min(MenuTheme.Meter.maxHeight, size.height)
             // Every bar carrying sound is the same colour; only silence is dimmed.
             let idle: GraphicsContext.Shading = .style(
                 isActive
@@ -40,14 +50,8 @@ public struct LevelHistoryBars: View {
                     : AnyShapeStyle(.quaternary))
             let sound: GraphicsContext.Shading = .style(tint)
 
-            for index in 0..<count {
-                let x = CGFloat(index) * pitch
-                let sample: Float =
-                    index < leading ? 0 : visible[visible.index(visible.startIndex, offsetBy: index - leading)]
-                let level = CGFloat(min(max(sample, 0), 1))
-                let height = minHeight + level * (maxHeight - minHeight)
-                let rect = CGRect(x: x, y: (size.height - height) / 2, width: width, height: height)
-                context.fill(Capsule().path(in: rect), with: !isActive || sample <= 0 ? idle : sound)
+            for bar in Self.bars(for: samples, in: size) {
+                context.fill(Capsule().path(in: bar.rect), with: !isActive || bar.isSilent ? idle : sound)
             }
         }
         .frame(height: MenuTheme.Track.rowHeight)
